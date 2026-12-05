@@ -201,6 +201,7 @@ class DownloadOptions:
     sub_lang: Optional[str] = None
     sub_is_auto: bool = False
     embed_subs: bool = True
+    cookies_file: Optional[str] = None
 
     def has_valid_selection(self) -> bool:
         if self.mode in ("best", "mp3"):

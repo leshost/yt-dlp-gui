@@ -61,6 +61,7 @@ class YtDlpApp:
         self._thumb_photo: Optional[tk.PhotoImage] = None
         self._log_visible = False
         self._workspace_shown = False
+        self._cookies_path: Optional[str] = None
 
         # Shared Tkinter variables
         self.url_var = tk.StringVar()
@@ -201,6 +202,37 @@ class YtDlpApp:
         )
         self._start_fetch_btn.pack(side="left")
 
+        # Optional cookies.txt row on start screen
+        cookies_row = ttk.Frame(center)
+        cookies_row.pack(fill="x", pady=(0, 10))
+
+        ttk.Label(cookies_row, text="Cookies (необов'язково):", style="Muted.TLabel").pack(side="left", padx=(0, 8))
+        self._start_cookies_lbl = tk.Label(
+            cookies_row,
+            text="не обрано",
+            bg=COLORS["bg"],
+            fg=COLORS["text_dim"],
+            font=FONTS["small"],
+            anchor="w",
+        )
+        self._start_cookies_lbl.pack(side="left", padx=(0, 10))
+
+        self._start_cookies_btn = ttk.Button(
+            cookies_row,
+            text="Обрати cookies.txt...",
+            command=self._choose_cookies_file,
+        )
+        self._start_cookies_btn.pack(side="left", padx=(0, 6))
+
+        self._start_cookies_clear_btn = ttk.Button(
+            cookies_row,
+            text="✕",
+            width=3,
+            command=self._clear_cookies_file,
+            state="disabled",
+        )
+        self._start_cookies_clear_btn.pack(side="left")
+
         # Loading feedback area on start screen
         status_row = ttk.Frame(center)
         status_row.pack(fill="x", pady=(4, 0))
@@ -251,6 +283,22 @@ class YtDlpApp:
             command=lambda: self._paste_into_url(self._top_entry),
         )
         self._top_paste_btn.pack(side="left", padx=(0, 6))
+
+        self._top_cookies_btn = ttk.Button(
+            top_bar,
+            text="Cookies...",
+            command=self._choose_cookies_file,
+        )
+        self._top_cookies_btn.pack(side="left", padx=(0, 4))
+
+        self._top_cookies_clear_btn = ttk.Button(
+            top_bar,
+            text="✕",
+            width=3,
+            command=self._clear_cookies_file,
+            state="disabled",
+        )
+        self._top_cookies_clear_btn.pack(side="left", padx=(0, 6))
 
         self._top_fetch_btn = ttk.Button(
             top_bar,
@@ -319,7 +367,7 @@ class YtDlpApp:
 
         self._mp3_btn = ttk.Button(
             presets_row,
-            text="🎵 Тільки MP3",
+            text="♪ Тільки MP3",
             command=lambda: self._start_download(mode="mp3"),
         )
         self._mp3_btn.pack(side="left", padx=(0, 8))
@@ -451,7 +499,7 @@ class YtDlpApp:
         action_bar.pack(fill="x", pady=(0, 8))
 
         ttk.Label(action_bar, text="Папка:", style="Muted.TLabel").pack(side="left", padx=(0, 6))
-        self._dir_entry = ttk.Entry(action_bar, textvariable=self.download_dir_var, width=32)
+        self._dir_entry = ttk.Entry(action_bar, textvariable=self.download_dir_var, width=20)
         self._dir_entry.pack(side="left", fill="x", expand=True, padx=(0, 6))
 
         self._browse_btn = ttk.Button(action_bar, text="Обрати...", command=self._choose_directory)
@@ -552,6 +600,8 @@ class YtDlpApp:
         self._start_entry.configure(state=start_state)
         self._start_paste_btn.configure(state=start_state)
         self._start_fetch_btn.configure(state=start_state)
+        self._start_cookies_btn.configure(state=start_state)
+        self._start_cookies_clear_btn.configure(state="disabled" if (busy or not self._cookies_path) else "normal")
 
         if state == "fetching" and not self._workspace_shown:
             self._start_progress.pack(pady=(6, 4))
@@ -568,6 +618,8 @@ class YtDlpApp:
         # Workspace controls
         self._top_entry.configure(state=start_state)
         self._top_paste_btn.configure(state=start_state)
+        self._top_cookies_btn.configure(state=start_state)
+        self._top_cookies_clear_btn.configure(state="disabled" if (busy or not self._cookies_path) else "normal")
         self._top_fetch_btn.configure(state=start_state)
         self._best_btn.configure(state=start_state)
         self._mp3_btn.configure(state=start_state)
@@ -755,6 +807,7 @@ class YtDlpApp:
             sub_lang=sub_opt.lang_code if sub_opt else None,
             sub_is_auto=sub_opt.is_auto if sub_opt else False,
             embed_subs=bool(self.embed_subs_var.get()),
+            cookies_file=self._cookies_path,
         )
 
     def _update_command_preview(self) -> None:
@@ -773,6 +826,50 @@ class YtDlpApp:
     # ------------------------------------------------------------------
     # Directory & log helpers
     # ------------------------------------------------------------------
+    def _choose_cookies_file(self) -> None:
+        initial = str(Path(self._cookies_path).parent) if self._cookies_path else str(Path.home())
+        if not os.path.isdir(initial):
+            initial = str(Path.home())
+        chosen = filedialog.askopenfilename(
+            parent=self.root,
+            initialdir=initial,
+            title="Оберіть файл cookies.txt",
+            filetypes=[("Cookies files", "*.txt"), ("All files", "*.*")],
+        )
+        if chosen:
+            self._cookies_path = chosen
+            self._refresh_cookies_ui()
+
+    def _clear_cookies_file(self) -> None:
+        self._cookies_path = None
+        self._refresh_cookies_ui()
+
+    def _refresh_cookies_ui(self) -> None:
+        busy = self._busy_state is not None
+        if self._cookies_path:
+            name = Path(self._cookies_path).name
+            short = name if len(name) <= 18 else name[:15] + "..."
+            self._start_cookies_lbl.configure(text=name, fg=COLORS["accent_hover"])
+            self._top_cookies_btn.configure(text=f"Cookies: {short}")
+            clear_state = "disabled" if busy else "normal"
+        else:
+            self._start_cookies_lbl.configure(text="не обрано", fg=COLORS["text_dim"])
+            self._top_cookies_btn.configure(text="Cookies...")
+            clear_state = "disabled"
+        self._start_cookies_clear_btn.configure(state=clear_state)
+        self._top_cookies_clear_btn.configure(state=clear_state)
+        self._update_command_preview()
+
+    def _validate_cookies_file(self) -> bool:
+        if self._cookies_path and not os.path.isfile(self._cookies_path):
+            messagebox.showerror(
+                "Файл cookies не знайдено",
+                f"Обраний файл cookies більше не існує:\n{self._cookies_path}",
+                parent=self.root,
+            )
+            return False
+        return True
+
     def _choose_directory(self) -> None:
         initial = self.download_dir_var.get().strip() or str(Path.home())
         if not os.path.isdir(initial):
@@ -820,7 +917,10 @@ class YtDlpApp:
         if not url:
             messagebox.showwarning("Порожнє посилання", "Вставте URL відео перед запуском.", parent=self.root)
             return
+        if not self._validate_cookies_file():
+            return
 
+        cookies_file = self._cookies_path
         self._cancel_requested = False
         self._fetch_token += 1
         token = self._fetch_token
@@ -828,7 +928,7 @@ class YtDlpApp:
 
         def worker() -> None:
             try:
-                info = self.runner.fetch_video_info(url)
+                info = self.runner.fetch_video_info(url, cookies_file=cookies_file)
                 self._events.put(("fetch_ok", (token, info)))
                 if info.thumbnail_url:
                     png_bytes = fetch_thumbnail_png_bytes(info.thumbnail_url)
@@ -840,6 +940,8 @@ class YtDlpApp:
 
     def _start_download(self, mode: DownloadMode) -> None:
         if self._busy_state is not None or self.video_info is None:
+            return
+        if not self._validate_cookies_file():
             return
 
         self._save_current_config()

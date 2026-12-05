@@ -264,6 +264,31 @@ class TestCommandBuilding(unittest.TestCase):
         self.assertEqual(cmd[cmd.index("--sub-langs") + 1], "uk")
         self.assertIn("--embed-subs", cmd)
 
+    def test_cookies_file_passed_to_fetch_and_download(self) -> None:
+        fetch_cmd = build_fetch_command(
+            self.URL,
+            ytdlp_bin="yt-dlp",
+            js_runtime=("node", "/bin/node"),
+            cookies_file="/tmp/my_cookies.txt",
+        )
+        self.assertIn("--cookies", fetch_cmd)
+        self.assertEqual(fetch_cmd[fetch_cmd.index("--cookies") + 1], "/tmp/my_cookies.txt")
+
+        opts = DownloadOptions(
+            url=self.URL,
+            output_dir="/tmp/dl",
+            mode="custom",
+            video_id="399",
+            audio_ids=["140-1"],
+            cookies_file="/tmp/my_cookies.txt",
+        )
+        dl_cmd = build_download_command(opts, ytdlp_bin="yt-dlp", js_runtime=("node", "/bin/node"))
+        self.assertIn("--cookies", dl_cmd)
+        self.assertEqual(dl_cmd[dl_cmd.index("--cookies") + 1], "/tmp/my_cookies.txt")
+
+        preview = format_command_preview(opts)
+        self.assertIn("--cookies my_cookies.txt", preview)
+
 
 class TestProgressAndConfig(unittest.TestCase):
     def test_parse_progress_structured_line(self) -> None:

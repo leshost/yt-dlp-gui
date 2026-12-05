@@ -83,12 +83,18 @@ def find_js_runtime() -> Optional[tuple[str, str]]:
     return None
 
 
-def _base_ytdlp_args(ytdlp_bin: Optional[str] = None, js_runtime: Optional[tuple[str, str]] = None) -> list[str]:
+def _base_ytdlp_args(
+    ytdlp_bin: Optional[str] = None,
+    js_runtime: Optional[tuple[str, str]] = None,
+    cookies_file: Optional[str] = None,
+) -> list[str]:
     binary = ytdlp_bin or find_ytdlp() or "yt-dlp"
     cmd = [binary, "--no-playlist", "--no-cache-dir"]
     rt = js_runtime if js_runtime is not None else find_js_runtime()
     if rt:
         cmd.extend(["--js-runtimes", f"{rt[0]}:{rt[1]}"])
+    if cookies_file:
+        cmd.extend(["--cookies", cookies_file])
     return cmd
 
 
@@ -301,8 +307,9 @@ def build_fetch_command(
     url: str,
     ytdlp_bin: Optional[str] = None,
     js_runtime: Optional[tuple[str, str]] = None,
+    cookies_file: Optional[str] = None,
 ) -> list[str]:
-    cmd = _base_ytdlp_args(ytdlp_bin=ytdlp_bin, js_runtime=js_runtime)
+    cmd = _base_ytdlp_args(ytdlp_bin=ytdlp_bin, js_runtime=js_runtime, cookies_file=cookies_file)
     cmd.extend(["-J", "--no-warnings", "--", url])
     return cmd
 
@@ -339,7 +346,11 @@ def build_download_command(
     ytdlp_bin: Optional[str] = None,
     js_runtime: Optional[tuple[str, str]] = None,
 ) -> list[str]:
-    cmd = _base_ytdlp_args(ytdlp_bin=ytdlp_bin, js_runtime=js_runtime)
+    cmd = _base_ytdlp_args(
+        ytdlp_bin=ytdlp_bin,
+        js_runtime=js_runtime,
+        cookies_file=options.cookies_file,
+    )
     cmd.extend([
         "--newline",
         "--no-colors",
@@ -368,6 +379,8 @@ def build_download_command(
 def format_command_preview(options: DownloadOptions) -> str:
     """Build a compact human-readable preview of the yt-dlp command."""
     parts = ["yt-dlp"]
+    if options.cookies_file:
+        parts.extend(["--cookies", shlex.quote(Path(options.cookies_file).name)])
     parts.extend(_build_format_args(options))
     if options.mode != "mp3" and options.merge_format in ("mp4", "mkv", "webm"):
         parts.extend(["--merge-output-format", options.merge_format])
@@ -460,12 +473,12 @@ class YtDlpRunner:
                 except OSError:
                     pass
 
-    def fetch_video_info(self, url: str) -> VideoInfo:
+    def fetch_video_info(self, url: str, cookies_file: Optional[str] = None) -> VideoInfo:
         ytdlp_bin = find_ytdlp()
         if not ytdlp_bin:
             raise RuntimeError("Програму yt-dlp не знайдено в системі (PATH).")
 
-        cmd = build_fetch_command(url, ytdlp_bin=ytdlp_bin)
+        cmd = build_fetch_command(url, ytdlp_bin=ytdlp_bin, cookies_file=cookies_file)
         self._process = subprocess.Popen(
             cmd,
             stdout=subprocess.PIPE,
