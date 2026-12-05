@@ -85,7 +85,7 @@ def find_js_runtime() -> Optional[tuple[str, str]]:
 
 def _base_ytdlp_args(ytdlp_bin: Optional[str] = None, js_runtime: Optional[tuple[str, str]] = None) -> list[str]:
     binary = ytdlp_bin or find_ytdlp() or "yt-dlp"
-    cmd = [binary, "--no-playlist"]
+    cmd = [binary, "--no-playlist", "--no-cache-dir"]
     rt = js_runtime if js_runtime is not None else find_js_runtime()
     if rt:
         cmd.extend(["--js-runtimes", f"{rt[0]}:{rt[1]}"])
@@ -347,6 +347,8 @@ def build_download_command(
         PROGRESS_TEMPLATE,
         "-P",
         options.output_dir,
+        "-o",
+        "%(title)s.%(ext)s",
     ])
     cmd.extend(_build_format_args(options))
 

@@ -185,7 +185,17 @@ class TestCommandBuilding(unittest.TestCase):
         cmd = build_fetch_command(self.URL, ytdlp_bin="/usr/local/bin/yt-dlp", js_runtime=("node", "/usr/bin/node"))
         self.assertEqual(
             cmd,
-            ["/usr/local/bin/yt-dlp", "--no-playlist", "--js-runtimes", "node:/usr/bin/node", "-J", "--no-warnings", "--", self.URL],
+            [
+                "/usr/local/bin/yt-dlp",
+                "--no-playlist",
+                "--no-cache-dir",
+                "--js-runtimes",
+                "node:/usr/bin/node",
+                "-J",
+                "--no-warnings",
+                "--",
+                self.URL,
+            ],
         )
 
     def test_custom_video_plus_audio(self) -> None:
@@ -198,6 +208,8 @@ class TestCommandBuilding(unittest.TestCase):
             merge_format="mp4",
         )
         cmd = build_download_command(opts, ytdlp_bin="yt-dlp", js_runtime=("node", "/bin/node"))
+        self.assertIn("--no-cache-dir", cmd)
+        self.assertEqual(cmd[cmd.index("-o") + 1], "%(title)s.%(ext)s")
         self.assertIn("-f", cmd)
         self.assertEqual(cmd[cmd.index("-f") + 1], "399+140-1")
         self.assertNotIn("--audio-multistreams", cmd)
