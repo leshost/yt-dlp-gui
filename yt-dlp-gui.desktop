@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=yt-dlp GUI
+Comment=Графічна оболонка для завантаження відео та аудіо через yt-dlp
+# За потреби замініть шляхи на актуальні у вашій системі
+Path=/home/dell/Dropbox/sites/yt-dlp-gui
+Exec=python3 /home/dell/Dropbox/sites/yt-dlp-gui/main.py
+Icon=/home/dell/Dropbox/sites/yt-dlp-gui/icon.svg
+Terminal=false
+Categories=AudioVideo;Video;
+Keywords=youtube;video;audio;download;yt-dlp;
+StartupWMClass=Tk

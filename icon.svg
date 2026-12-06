@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#232834"/>
+      <stop offset="100%" stop-color="#141820"/>
+    </linearGradient>
+    <linearGradient id="red" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f24949"/>
+      <stop offset="100%" stop-color="#c92a2a"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#659ef9"/>
+      <stop offset="100%" stop-color="#3a78de"/>
+    </linearGradient>
+  </defs>
+  <!-- Dark rounded app tile -->
+  <rect x="6" y="6" width="116" height="116" rx="26" fill="url(#bg)" stroke="#353d4f" stroke-width="3"/>
+  <!-- Video frame -->
+  <rect x="20" y="28" width="82" height="58" rx="14" fill="url(#red)"/>
+  <!-- Play triangle -->
+  <polygon points="52,43 52,71 76,57" fill="#ffffff"/>
+  <!-- Download badge -->
+  <circle cx="94" cy="92" r="24" fill="url(#blue)" stroke="#161920" stroke-width="5"/>
+  <!-- Download arrow -->
+  <path d="M94 80 V99 M85 91 L94 100 L103 91" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
